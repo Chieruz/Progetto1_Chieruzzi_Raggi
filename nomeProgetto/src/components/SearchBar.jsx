@@ -1,14 +1,19 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-export default function SearchBar({ initialValue = '' }) {
+export default function SearchBar({ initialValue = '', onSearch = null }) {
   const [text, setText] = useState(initialValue)
   const navigate = useNavigate()
 
   const handleSubmit = (event) => {
     event.preventDefault()
     const q = text.trim()
-    navigate(q ? `/risultati?q=${encodeURIComponent(q)}` : '/risultati')
+
+    if (onSearch) {
+      onSearch(q)
+    } else {
+      navigate(q ? `/risultati?q=${encodeURIComponent(q)}` : '/risultati')
+    }
   }
 
   return (
