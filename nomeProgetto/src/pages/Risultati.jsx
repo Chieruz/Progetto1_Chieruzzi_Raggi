@@ -9,51 +9,74 @@ import useAsync from '../hooks/useAsync.js'
 import { searchArtworks, getDepartments, PAGE_SIZE, MAX_PAGES } from '../services/artworksApi.js'
 import '../styles/results.css'
 
-
-
-
 export default function Risultati() {
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const q = searchParams.get('q') || ''
+  const query = searchParams.get('q') || ''
   const department = searchParams.get('dip') || ''
   const period = searchParams.get('epoca') || ''
   const publicDomain = searchParams.get('pd') !== '0'
-  const page = Math.min(Math.max(parseInt(searchParams.get('pagina'), 10) || 1, 1), MAX_PAGES)
 
-  const params = { q, department, period, publicDomain, page }
-  const results = useAsync(() => searchArtworks(params), JSON.stringify(params))
-  const departments = useAsync(getDepartments, 'departments')
+  const pageNumber = parseInt(searchParams.get('pagina'), 10) || 1
+  const page = Math.min(Math.max(pageNumber, 1), MAX_PAGES)
 
-  const updateParams = (changes) => {
-    const next = new URLSearchParams(searchParams)
-    Object.entries(changes).forEach(([key, value]) => {
-      if (value === '') {
-        next.delete(key)
-      } else {
-        next.set(key, value)
-      }
-    })
-    setSearchParams(next)
+  const params = {
+    q: query,
+    department: department,
+    period: period,
+    publicDomain: publicDomain,
+    page: page
   }
 
-  const handleApply = (values) =>
+  const results = useAsync(
+    () => searchArtworks(params),
+    JSON.stringify(params)
+  )
+
+  const departments = useAsync(getDepartments, 'departments')
+
+  function updateParams(changes) {
+    const newParams = new URLSearchParams(searchParams)
+
+    for (const key in changes) {
+      if (changes[key] === '') {
+        newParams.delete(key)
+      } else {
+        newParams.set(key, changes[key])
+      }
+    }
+
+    setSearchParams(newParams)
+  }
+
+  function handleApply(values) {
     updateParams({
       dip: values.department,
       epoca: values.period,
       pd: values.publicDomain ? '' : '0',
-      pagina: '',
+      pagina: ''
     })
+  }
 
-
-  const handleReset = () => updateParams({ dip: '', epoca: '', pd: '0', pagina: '' })
+  function handleReset() {
+    updateParams({
+      dip: '',
+      epoca: '',
+      pd: '0',
+      pagina: ''
+    })
+  }
 
   const hasFilters = department !== '' || period !== '' || publicDomain
 
   return (
     <>
       <div className="container results-search">
-        <SearchBar key={q} initialValue={q} onSearch={(text) => updateParams({ q: text, pagina: '' })} />
+        <SearchBar
+          key={query}
+          initialValue={query}
+          onSearch={(text) => updateParams({ q: text, pagina: '' })}
+        />
       </div>
 
       <div className="container results-layout">
@@ -74,18 +97,26 @@ export default function Risultati() {
 
           <p className="results-count" aria-live="polite">
             {results.status === 'success'
-              ? `${results.data.total.toLocaleString('it-IT')} ${results.data.total === 1 ? 'opera trovata' : 'opere trovate'}${q ? ` per “${q}”` : ''}`
+              ? `${results.data.total.toLocaleString('it-IT')} ${
+                  results.data.total === 1 ? 'opera trovata' : 'opere trovate'
+                }${query ? ` per “${query}”` : ''}`
               : ''}
           </p>
 
-          {results.status === 'loading' ? <LoadingGrid count={PAGE_SIZE} /> : null}
+          {results.status === 'loading' ? (
+            <LoadingGrid count={PAGE_SIZE} />
+          ) : null}
 
           {results.status === 'error' ? (
             <StatusMessage
               type="error"
               title="Non è stato possibile caricare le opere"
               action={
-                <button type="button" className="btn" onClick={results.retry}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={results.retry}
+                >
                   Riprova
                 </button>
               }
@@ -94,13 +125,18 @@ export default function Risultati() {
             </StatusMessage>
           ) : null}
 
-          {results.status === 'success' && results.data.items.length === 0 ? (
+          {results.status === 'success' &&
+          results.data.items.length === 0 ? (
             <StatusMessage
               type="empty"
               title="Nessuna opera trovata"
               action={
                 hasFilters ? (
-                  <button type="button" className="btn" onClick={handleReset}>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={handleReset}
+                  >
                     Azzera i filtri
                   </button>
                 ) : null
@@ -110,17 +146,26 @@ export default function Risultati() {
             </StatusMessage>
           ) : null}
 
-          {results.status === 'success' && results.data.items.length > 0 ? (
+          {results.status === 'success' &&
+          results.data.items.length > 0 ? (
             <>
               <div className="artwork-grid">
                 {results.data.items.map((artwork) => (
-                  <ArtworkCard key={artwork.id} artwork={artwork} />
+                  <ArtworkCard
+                    key={artwork.id}
+                    artwork={artwork}
+                  />
                 ))}
               </div>
+
               <Pagination
                 page={page}
                 totalPages={results.data.totalPages}
-                onChange={(newPage) => updateParams({ pagina: newPage > 1 ? String(newPage) : '' })}
+                onChange={(newPage) =>
+                  updateParams({
+                    pagina: newPage > 1 ? String(newPage) : ''
+                  })
+                }
               />
             </>
           ) : null}
