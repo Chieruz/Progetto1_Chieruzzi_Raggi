@@ -2,15 +2,14 @@ import { useState } from 'react'
 import { PERIODS } from '../services/periods.js'
 import '../styles/result.css'
 
-// Pannello filtri: le scelte vengono applicate solo con "Applica filtri".
-// Su smartphone i campi sono chiusi e si aprono con il pulsante "Mostra filtri".
+
 export default function Filters({ values, departments, onApply, onReset }) {
   const [department, setDepartment] = useState(values.department)
   const [period, setPeriod] = useState(values.period)
   const [publicDomain, setPublicDomain] = useState(values.publicDomain)
   const [open, setOpen] = useState(false)
 
-  // Se il dipartimento scelto non è ancora nell'elenco (caricamento o errore) lo mostro comunque.
+
   const options = department && !departments.includes(department) ? [department, ...departments] : departments
 
   const handleSubmit = (event) => {
