@@ -6,77 +6,63 @@ import ArtworkCard from '../components/ArtworkCard.jsx'
 import LoadingGrid from '../components/LoadingGrid.jsx'
 import StatusMessage from '../components/StatusMessage.jsx'
 import useAsync from '../hooks/useAsync.js'
+import useDocumentTitle from '../hooks/useDocumentTitle.js'
 import { searchArtworks, getDepartments, PAGE_SIZE, MAX_PAGES } from '../services/artworksApi.js'
 import '../styles/results.css'
 
+// Lo stato della ricerca vive nell'URL: /risultati?q=...&dip=...&epoca=...&pd=0&pagina=2
 export default function Risultati() {
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const query = searchParams.get('q') || ''
+  const q = searchParams.get('q') || ''
   const department = searchParams.get('dip') || ''
   const period = searchParams.get('epoca') || ''
   const publicDomain = searchParams.get('pd') !== '0'
+  const page = Math.min(Math.max(parseInt(searchParams.get('pagina'), 10) || 1, 1), MAX_PAGES)
 
-  const pageNumber = parseInt(searchParams.get('pagina'), 10) || 1
-  const page = Math.min(Math.max(pageNumber, 1), MAX_PAGES)
+  useDocumentTitle(q ? `Risultati per “${q}”` : 'Risultati')
 
-  const params = {
-    q: query,
-    department: department,
-    period: period,
-    publicDomain: publicDomain,
-    page: page
-  }
-
-  const results = useAsync(
-    () => searchArtworks(params),
-    JSON.stringify(params)
-  )
-
+  const params = { q, department, period, publicDomain, page }
+  const results = useAsync(() => searchArtworks(params), JSON.stringify(params))
   const departments = useAsync(getDepartments, 'departments')
 
-  function updateParams(changes) {
-    const newParams = new URLSearchParams(searchParams)
-
-    for (const key in changes) {
-      if (changes[key] === '') {
-        newParams.delete(key)
+  const updateParams = (changes) => {
+    const next = new URLSearchParams(searchParams)
+    Object.entries(changes).forEach(([key, value]) => {
+      if (value === '') {
+        next.delete(key)
       } else {
-        newParams.set(key, changes[key])
+        next.set(key, value)
       }
-    }
-
-    setSearchParams(newParams)
+    })
+    setSearchParams(next)
   }
 
-  function handleApply(values) {
+  const handleApply = (values) =>
     updateParams({
       dip: values.department,
       epoca: values.period,
       pd: values.publicDomain ? '' : '0',
-      pagina: ''
+      pagina: '',
     })
-  }
 
-  function handleReset() {
-    updateParams({
-      dip: '',
-      epoca: '',
-      pd: '0',
-      pagina: ''
-    })
-  }
+  // "Azzera" toglie ogni restrizione, compreso il pubblico dominio.
+  const handleReset = () => updateParams({ dip: '', epoca: '', pd: '0', pagina: '' })
 
   const hasFilters = department !== '' || period !== '' || publicDomain
+
+  const total = results.status === 'success' ? results.data.total : 0
+  const maxConsultable = MAX_PAGES * PAGE_SIZE
+  const countText =
+    results.status === 'success'
+      ? `${total.toLocaleString('it-IT')} ${total === 1 ? 'opera trovata' : 'opere trovate'}${q ? ` per “${q}”` : ''}${total > maxConsultable ? ` (se ne possono consultare solo ${maxConsultable.toLocaleString('it-IT')})` : ''}`
+      : ''
+  const pageOutOfRange = results.status === 'success' && results.data.items.length === 0 && total > 0
 
   return (
     <>
       <div className="container results-search">
-        <SearchBar
-          key={query}
-          initialValue={query}
-          onSearch={(text) => updateParams({ q: text, pagina: '' })}
-        />
+        <SearchBar key={q} initialValue={q} onSearch={(text) => updateParams({ q: text, pagina: '' })} />
       </div>
 
       <div className="container results-layout">
@@ -96,27 +82,17 @@ export default function Risultati() {
           </h1>
 
           <p className="results-count" aria-live="polite">
-            {results.status === 'success'
-              ? `${results.data.total.toLocaleString('it-IT')} ${
-                  results.data.total === 1 ? 'opera trovata' : 'opere trovate'
-                }${query ? ` per “${query}”` : ''}`
-              : ''}
+            {countText}
           </p>
 
-          {results.status === 'loading' ? (
-            <LoadingGrid count={PAGE_SIZE} />
-          ) : null}
+          {results.status === 'loading' ? <LoadingGrid count={PAGE_SIZE} /> : null}
 
           {results.status === 'error' ? (
             <StatusMessage
               type="error"
               title="Non è stato possibile caricare le opere"
               action={
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={results.retry}
-                >
+                <button type="button" className="btn" onClick={results.retry}>
                   Riprova
                 </button>
               }
@@ -125,18 +101,27 @@ export default function Risultati() {
             </StatusMessage>
           ) : null}
 
-          {results.status === 'success' &&
-          results.data.items.length === 0 ? (
+          {pageOutOfRange ? (
+            <StatusMessage
+              type="empty"
+              title="Questa pagina non esiste"
+              action={
+                <button type="button" className="btn" onClick={() => updateParams({ pagina: '' })}>
+                  Vai alla prima pagina
+                </button>
+              }
+            >
+              La ricerca ha meno pagine di risultati.
+            </StatusMessage>
+          ) : null}
+
+          {results.status === 'success' && results.data.items.length === 0 && !pageOutOfRange ? (
             <StatusMessage
               type="empty"
               title="Nessuna opera trovata"
               action={
                 hasFilters ? (
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={handleReset}
-                  >
+                  <button type="button" className="btn" onClick={handleReset}>
                     Azzera i filtri
                   </button>
                 ) : null
@@ -146,26 +131,20 @@ export default function Risultati() {
             </StatusMessage>
           ) : null}
 
-          {results.status === 'success' &&
-          results.data.items.length > 0 ? (
+          {results.status === 'success' && results.data.items.length > 0 ? (
             <>
               <div className="artwork-grid">
                 {results.data.items.map((artwork) => (
-                  <ArtworkCard
-                    key={artwork.id}
-                    artwork={artwork}
-                  />
+                  <ArtworkCard key={artwork.id} artwork={artwork} />
                 ))}
               </div>
-
               <Pagination
                 page={page}
                 totalPages={results.data.totalPages}
-                onChange={(newPage) =>
-                  updateParams({
-                    pagina: newPage > 1 ? String(newPage) : ''
-                  })
-                }
+                onChange={(newPage) => {
+                  updateParams({ pagina: newPage > 1 ? String(newPage) : '' })
+                  window.scrollTo(0, 0)
+                }}
               />
             </>
           ) : null}
