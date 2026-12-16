@@ -1,6 +1,5 @@
 import '../styles/artworks.css'
 
-
 export default function LoadingGrid({ count = 6 }) {
   return (
     <div role="status" aria-live="polite">
@@ -19,4 +18,3 @@ export default function LoadingGrid({ count = 6 }) {
     </div>
   )
 }
-SSSS

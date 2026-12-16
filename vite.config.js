@@ -1,25 +1,17 @@
-import tailwindcss from "@tailwindcss/vite";
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-
 export default defineConfig({
-  devtools: {
-
-    apply: 'serve',
-  },
+  root: './nomeProgetto',
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      '/iiif': {
+      '/api': {
         target: 'https://openaccess-api.clevelandart.org',
         changeOrigin: true,
-        headers: {
-          Referer: 'https://openaccess-api.clevelandart.org',
-        },
+        secure: true,
       },
     },
   },
 })
-
-// https://openaccess-api.clevelandart.org

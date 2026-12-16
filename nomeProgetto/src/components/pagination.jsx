@@ -1,4 +1,4 @@
-import '../styles/results.css'
+import '../styles/result.css'
 
 export default function Pagination({ page, totalPages, onChange }) {
   return totalPages > 1 ? (

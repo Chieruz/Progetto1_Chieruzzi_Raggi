@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { PERIODS } from '../services/periods.js'
-import '../styles/results.css'
+import '../styles/result.css'
 
 // Pannello filtri: le scelte vengono applicate solo con "Applica filtri".
 // Su smartphone i campi sono chiusi e si aprono con il pulsante "Mostra filtri".

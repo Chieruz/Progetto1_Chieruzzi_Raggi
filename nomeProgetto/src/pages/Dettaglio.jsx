@@ -123,7 +123,7 @@ export default function Dettaglio() {
             {data.image ? (
               <a
                 className="btn btn-link-hd"
-                href={getImageUrl(data.image.iiifUrl, data.image.id, hdSize)}
+                href={getImageUrl(data.image, true)}
                 target="_blank"
                 rel="noopener noreferrer"
               >

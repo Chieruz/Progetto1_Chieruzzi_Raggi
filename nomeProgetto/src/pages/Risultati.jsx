@@ -8,7 +8,7 @@ import StatusMessage from '../components/StatusMessage.jsx'
 import useAsync from '../hooks/useAsync.js'
 import useDocumentTitle from '../hooks/useDocumentTitle.js'
 import { searchArtworks, getDepartments, PAGE_SIZE, MAX_PAGES } from '../services/artworksApi.js'
-import '../styles/results.css'
+import '../styles/result.css'
 
 // Lo stato della ricerca vive nell'URL: /risultati?q=...&dip=...&epoca=...&pd=0&pagina=2
 export default function Risultati() {
