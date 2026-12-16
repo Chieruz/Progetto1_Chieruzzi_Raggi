@@ -2,6 +2,8 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import ArtworkImage from '../components/ArtworkImage.jsx'
 import StatusMessage from '../components/StatusMessage.jsx'
 import useAsync from '../hooks/useAsync.js'
+import useDocumentTitle from '../hooks/useDocumentTitle.js'
+import { ApiError } from '../services/apiClient.js'
 import { getArtwork } from '../services/artworksApi.js'
 import { getImageUrl } from '../services/images.js'
 import { htmlToText } from '../utils/text.js'
@@ -11,9 +13,14 @@ import '../styles/detail.css'
 export default function Dettaglio() {
   const { id } = useParams()
   const location = useLocation()
-  const artwork = useAsync(() => getArtwork(id), id)
+  // Un id non numerico non può esistere: si evita la richiesta e si mostra "Opera non trovata".
+  const artwork = useAsync(
+    () => (/^\d+$/.test(id) ? getArtwork(id) : Promise.reject(new ApiError('Opera non trovata.', 404))),
+    id,
+  )
+  useDocumentTitle(artwork.data ? artwork.data.title : 'Opera')
 
-
+  // Le card salvano nello state l'indirizzo da cui si arriva (ricerca, filtri e pagina compresi).
   const from = (location.state && location.state.from) || '/risultati'
   const backLabel = from === '/' ? '← Torna alla home' : '← Torna ai risultati'
 
@@ -84,7 +91,7 @@ export default function Dettaglio() {
 
             <dl className="detail__list">
               <div className="detail__row">
-                <dt> Autore</dt>
+                <dt>Autore</dt>
                 <dd>{data.artist}</dd>
               </div>
               <div className="detail__row">
