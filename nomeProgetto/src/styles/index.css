@@ -94,6 +94,7 @@ img {
 
 .btn {
   font: inherit;
+  min-height: 2.75rem;
   padding: 0.7rem 1.4rem;
   border: 1px solid var(--dark);
   border-radius: var(--radius);
@@ -134,7 +135,7 @@ img {
 .main-nav a {
   color: var(--ink);
   text-decoration: none;
-  padding: 0.25rem 0;
+  padding: 0.6rem 0;
   border-bottom: 2px solid transparent;
 }
 
@@ -146,6 +147,10 @@ img {
 /* Piè di pagina */
 .site-main {
   flex: 1;
+}
+
+.site-main:focus {
+  outline: none;
 }
 
 .site-footer {
@@ -213,6 +218,7 @@ img {
 .chip {
   font: inherit;
   font-size: 0.9rem;
+  min-height: 2.5rem;
   padding: 0.35rem 0.9rem;
   border: 1px solid var(--accent);
   border-radius: 999px;
@@ -240,5 +246,16 @@ img {
     gap: 0.5rem 1.25rem;
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
