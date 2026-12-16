@@ -2,6 +2,29 @@ import { useState } from 'react'
 import { PERIODS } from '../services/periods.js'
 import '../styles/result.css'
 
+const DEPARTMENT_LABELS = {
+  'African Art': 'Arte africana',
+  'American Painting and Sculpture': 'Pittura e scultura americana',
+  'Art of the Americas': 'Arte delle Americhe',
+  'Chinese Art': 'Arte cinese',
+  'Contemporary Art': 'Arte contemporanea',
+  'Decorative Art and Design': 'Arti decorative e design',
+  Drawings: 'Disegni',
+  'Egyptian and Ancient Near Eastern Art': 'Arte egizia e del Vicino Oriente antico',
+  'European Painting and Sculpture': 'Pittura e scultura europea',
+  'Greek and Roman Art': 'Arte greca e romana',
+  'Indian and South East Asian Art': 'Arte indiana e del Sud-est asiatico',
+  'Islamic Art': 'Arte islamica',
+  'Japanese Art': 'Arte giapponese',
+  'Korean Art': 'Arte coreana',
+  'Medieval Art': 'Arte medievale',
+  'Modern European Painting and Sculpture': 'Pittura e scultura europea moderna',
+  Oceania: 'Oceania',
+  'Performing Arts, Music, & Film': 'Arti performative, musica e cinema',
+  Photography: 'Fotografia',
+  Prints: 'Stampe',
+  Textiles: 'Tessuti',
+}
 // Pannello filtri: le scelte vengono applicate solo con "Applica filtri".
 // Su smartphone i campi sono chiusi e si aprono con il pulsante "Mostra filtri".
 export default function Filters({ values, departments, onApply, onReset }) {
@@ -37,7 +60,7 @@ export default function Filters({ values, departments, onApply, onReset }) {
           <option value="">Tutti</option>
           {options.map((name) => (
             <option key={name} value={name}>
-              {name}
+              {DEPARTMENT_LABELS[name] || name}
             </option>
           ))}
         </select>

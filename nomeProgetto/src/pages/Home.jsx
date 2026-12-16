@@ -16,7 +16,7 @@ export default function Home() {
     <>
       <section className="hero">
         <div className="container">
-          <h1>Scopri l'arte dell'Art Institute of Chicago</h1>
+          <h1>Scopri le opere del Cleveland Museum of Art</h1>
           <p>Cerca per titolo o artista e consulta ogni opera nel dettaglio.</p>
           <SearchBar />
           <ul className="chips" aria-label="Ricerche suggerite">
