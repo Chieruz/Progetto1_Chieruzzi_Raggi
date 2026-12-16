@@ -6,7 +6,7 @@ import StatusMessage from '../components/StatusMessage.jsx'
 import useAsync from '../hooks/useAsync.js'
 import { getFeaturedArtworks } from '../services/artworksApi.js'
 
-const SUGGERIMENTI = ['Impressionismo', 'Van Gogh', 'Scultura', 'Ritratti', 'Arte giapponese']
+const SUGGERIMENTI = ['Impressionism', 'Van Gogh', 'Sculpture', 'Portrait', 'Japanese Art']
 
 export default function Home() {
   const navigate = useNavigate()
